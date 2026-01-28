@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ICS Timezone Proxy - URL Generator</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        .container {
+            background: #f5f5f5;
+            padding: 30px;
+            border-radius: 8px;
+        }
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: 600;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        button {
+            margin-top: 20px;
+            padding: 12px 24px;
+            background: #0066cc;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background: #0052a3;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            word-break: break-all;
+        }
+        .copy-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            background: #28a745;
+            font-size: 14px;
+        }
+        .copy-btn:hover {
+            background: #218838;
+        }
+        h1 {
+            color: #333;
+        }
+        .info {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 4px;
+            margin-bottom: 20px;
+            border-left: 4px solid #0066cc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 ICS Timezone Proxy URL Generator</h1>
+        
+        <div class="info">
+            <strong>이 도구는:</strong> Outlook.com의 ICS URL을 Google Calendar에서 올바른 타임존으로 표시되도록 변환합니다.
+        </div>
+
+        <label for="workerUrl">
+            1️⃣ Worker URL (배포된 Cloudflare Worker 주소):
+        </label>
+        <input 
+            type="text" 
+            id="workerUrl" 
+            placeholder="https://ics-timezone-proxy.workers.dev"
+            value="https://ics-timezone-proxy.workers.dev">
+
+        <label for="token">
+            2️⃣ 인증 토큰 (Worker에 설정한 SECRET_TOKEN):
+        </label>
+        <input 
+            type="text" 
+            id="token" 
+            placeholder="your-random-token-here">
+
+        <label for="icsUrl">
+            3️⃣ Outlook.com ICS URL:
+        </label>
+        <input 
+            type="text" 
+            id="icsUrl" 
+            placeholder="https://outlook.office365.com/owa/calendar/.../calendar.ics">
+
+        <label for="timezone">
+            4️⃣ 타임존 선택:
+        </label>
+        <select id="timezone">
+            <option value="Asia/Seoul">한국 (Asia/Seoul)</option>
+            <option value="Asia/Tokyo">일본 (Asia/Tokyo)</option>
+            <option value="Asia/Shanghai">중국 (Asia/Shanghai)</option>
+            <option value="America/New_York">미국 동부 (America/New_York)</option>
+            <option value="America/Los_Angeles">미국 서부 (America/Los_Angeles)</option>
+            <option value="America/Chicago">미국 중부 (America/Chicago)</option>
+            <option value="Europe/London">영국 (Europe/London)</option>
+            <option value="Europe/Berlin">독일 (Europe/Berlin)</option>
+            <option value="Europe/Paris">프랑스 (Europe/Paris)</option>
+            <option value="Australia/Sydney">호주 시드니 (Australia/Sydney)</option>
+        </select>
+
+        <button onclick="generateUrl()">✨ URL 생성</button>
+
+        <div id="result" style="display:none;">
+            <h3>생성된 URL:</h3>
+            <div class="result">
+                <code id="generatedUrl"></code>
+            </div>
+            <button class="copy-btn" onclick="copyToClipboard()">📋 복사하기</button>
+            
+            <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 4px;">
+                <strong>다음 단계:</strong>
+                <ol style="margin: 10px 0 0 20px;">
+                    <li>위 URL을 복사</li>
+                    <li>Google Calendar 설정 → "다른 캘린더 추가" → "URL로 추가"</li>
+                    <li>복사한 URL 붙여넣기</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function generateUrl() {
+            const workerUrl = document.getElementById('workerUrl').value.trim();
+            const token = document.getElementById('token').value.trim();
+            const icsUrl = document.getElementById('icsUrl').value.trim();
+            const timezone = document.getElementById('timezone').value;
+
+            if (!workerUrl || !token || !icsUrl) {
+                alert('Worker URL, 토큰, ICS URL을 모두 입력해주세요.');
+                return;
+            }
+
+            const encodedIcsUrl = encodeURIComponent(icsUrl);
+            const generatedUrl = `${workerUrl}?token=${token}&ics=${encodedIcsUrl}&tz=${timezone}`;
+
+            document.getElementById('generatedUrl').textContent = generatedUrl;
+            document.getElementById('result').style.display = 'block';
+        }
+
+        function copyToClipboard() {
+            const url = document.getElementById('generatedUrl').textContent;
+            navigator.clipboard.writeText(url).then(() => {
+                alert('✅ URL이 클립보드에 복사되었습니다!');
+            }).catch(err => {
+                alert('복사 실패: ' + err);
+            });
+        }
+
+        // 엔터키로 생성
+        document.getElementById('icsUrl').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') generateUrl();
+        });
+    </script>
+</body>
+</html>

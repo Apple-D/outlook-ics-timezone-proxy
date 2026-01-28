@@ -1,0 +1,14 @@
+name = "ics-timezone-proxy"
+main = "ics-timezone-proxy.js"
+compatibility_date = "2024-01-01"
+
+# Cloudflare Workers 설정
+workers_dev = true
+
+# 배포 후 자동으로 할당되는 URL:
+# https://ics-timezone-proxy.<your-subdomain>.workers.dev
+
+# 커스텀 도메인 사용 시 (선택사항)
+# routes = [
+#   { pattern = "ics.yourdomain.com", zone_name = "yourdomain.com" }
+# ]
